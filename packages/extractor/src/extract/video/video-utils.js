@@ -56,6 +56,18 @@ export const defaultFfmpegOptions = {
   ext: 'mp4'
 }
 
+/**
+ * Input args are passed to ffmpeg before the input file. They are required for
+ * input specific options such as hardware accelerated decoding via
+ * `-hwaccel vaapi -hwaccel_output_format vaapi`
+ *
+ * @param {object} options
+ * @returns {string[]}
+ */
+export function getFfmpegInputArgs(options) {
+  return Array.isArray(options.inputFfmpegArgs) ? options.inputFfmpegArgs : []
+}
+
 export function getFfmpegArgs(entry, options) {
   const isPortrait = isPortraitVideo(getVideoStream(entry))
 

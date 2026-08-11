@@ -1,6 +1,6 @@
 import t from 'tap'
 
-import { getVideoStream, isPortraitVideo, fixRotatedScale, getFfmpegArgs, getVideoDuration } from './video-utils.js'
+import { getVideoStream, isPortraitVideo, fixRotatedScale, getFfmpegArgs, getFfmpegInputArgs, getVideoDuration } from './video-utils.js'
 
 t.test('getVideoStream', async t => {
   t.test('success', async t => {
@@ -442,5 +442,24 @@ t.test('getFfmpegArgs', async t => {
       '-f mp4'
       ]
     )
+  })
+})
+
+t.test('getFfmpegInputArgs', async t => {
+  t.test('default', async t => {
+    t.match(getFfmpegInputArgs({}), [])
+  })
+
+  t.test('hardware accelerated decoding', async t => {
+    const args = getFfmpegInputArgs({inputFfmpegArgs: ['-hwaccel vaapi', '-hwaccel_output_format vaapi']})
+    t.match(args, [
+      '-hwaccel vaapi',
+      '-hwaccel_output_format vaapi',
+      ]
+    )
+  })
+
+  t.test('ignore non array values', async t => {
+    t.match(getFfmpegInputArgs({inputFfmpegArgs: '-hwaccel vaapi'}), [])
   })
 })

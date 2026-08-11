@@ -212,6 +212,13 @@
               "type": "string",
               "default": "3.0"
             },
+            "inputFfmpegArgs": {
+              "description": "ffmpeg args before the input file. Required for input specific options such as hardware accelerated decoding, e.g. '-hwaccel vaapi', '-hwaccel_device /dev/dri/renderD128', '-hwaccel_output_format vaapi'",
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
             "addFfmpegArgs": {
               "description": "Additional ffmpeg args",
               "type": "array",

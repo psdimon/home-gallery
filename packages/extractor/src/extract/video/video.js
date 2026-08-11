@@ -3,7 +3,7 @@ import ffmpeg from 'fluent-ffmpeg';
 import Logger from '@home-gallery/logger'
 import { humanizeBytes, humanizeDuration } from '@home-gallery/common';
 
-import { getFfmpegArgs, getVideoStream, getVideoDuration } from './video-utils.js'
+import { getFfmpegArgs, getFfmpegInputArgs, getVideoStream, getVideoDuration } from './video-utils.js'
 import { toPlugin } from '../pluginUtils.js';
 
 const log = Logger('extractor.video');
@@ -15,20 +15,24 @@ const log = Logger('extractor.video');
  * @param {string} ffmpegPath
  * @param {string} ffprobePath
  * @param {string[]} ffmpegArgs
+ * @param {string[]} ffmpegInputArgs
  */
-function convertVideo(entry, src, dst, ffmpegPath, ffprobePath, ffmpegArgs, cb) {
+function convertVideo(entry, src, dst, ffmpegPath, ffprobePath, ffmpegArgs, ffmpegInputArgs, cb) {
   const intervalMs = 30*1000;
   let last = Date.now();
 
   const command = ffmpeg(src);
   command.setFfmpegPath(ffmpegPath);
   command.setFfprobePath(ffprobePath);
+  if (ffmpegInputArgs.length) {
+    command.inputOptions(ffmpegInputArgs);
+  }
   command
     .on('error', cb)
     .on('end', cb)
     .addOptions(ffmpegArgs)
     .output(dst)
-    .on('start', commandLine => log.debug({ffmpegArgs}, `Start video conversion via ffmpeg command: ${commandLine}`))
+    .on('start', commandLine => log.debug({ffmpegInputArgs, ffmpegArgs}, `Start video conversion via ffmpeg command: ${commandLine}`))
     .on('progress', progress => {
       const now = Date.now();
       if (now > last + intervalMs) {
@@ -44,8 +48,9 @@ const createVideoConverter = (ffmpegPath, ffprobePath, options) => {
   return async (entry, dst) => {
     const src = await entry.getFile()
     const ffmpegArgs = getFfmpegArgs(entry, options)
+    const ffmpegInputArgs = getFfmpegInputArgs(options)
     return new Promise((resolve, reject) => {
-      convertVideo(entry, src, dst, ffmpegPath, ffprobePath, ffmpegArgs, err => err ? reject(err) : resolve())
+      convertVideo(entry, src, dst, ffmpegPath, ffprobePath, ffmpegArgs, ffmpegInputArgs, err => err ? reject(err) : resolve())
     })
   }
 }
